@@ -248,3 +248,71 @@ $ git status --short
 закоммиченному состоянию, а `--source=<коммит>` — к содержимому из указанного
 коммита. В обоих случаях меняется только рабочая копия, а не история; все
 незакоммиченные правки файла теряются.
+
+## 4. Ошибочный коммит и его отмена
+
+Добавил в калькулятор деление без проверки деления на ноль и закоммитил эту
+ошибку:
+
+```
+$ git commit -am "Add division without zero check"
+[main f1dff10] Add division without zero check
+ 1 file changed, 6 insertions(+)
+```
+
+### `git log --oneline` до отмены
+
+```
+f1dff10 Add division without zero check
+caa717f Document file restoration with git restore
+876b8e9 Document history inspection in workshop notes
+198c0f0 Add multiplication to calculator
+25a1674 Add subtraction to calculator
+```
+
+Ошибочный коммит виден в истории: он стал последним коммитом ветки `main`.
+Исправлять историю задним числом здесь не нужно — достаточно отменить
+изменения новым коммитом.
+
+### `git revert HEAD`
+
+```
+$ git revert --no-edit HEAD
+[main 742ac17] Revert "Add division without zero check"
+ Date: Sun Oct 25 12:32:16 2026 +0300
+ 1 file changed, 6 deletions(-)
+```
+
+### `git log --oneline` после отмены
+
+```
+742ac17 Revert "Add division without zero check"
+f1dff10 Add division without zero check
+caa717f Document file restoration with git restore
+876b8e9 Document history inspection in workshop notes
+198c0f0 Add multiplication to calculator
+25a1674 Add subtraction to calculator
+```
+
+`git revert HEAD` создал **новый** коммит `742ac17`, который вносит изменения,
+обратные ошибочному коммиту: удаляет функцию `divide()` и строку с выводом
+частного. Сам коммит `f1dff10` остался в истории — видно и ошибку, и её
+исправление. Это важно для прозрачности: по истории понятно, что произошло.
+
+### Чем это отличается от `git reset --hard`
+
+`git reset --hard HEAD~1` передвинул бы указатель ветки `main` на предыдущий
+коммит и удалил бы ошибочный коммит из истории. При этом:
+
+* история переписывается — коммита `f1dff10` в ветке больше нет;
+* `--hard` дополнительно стирает незакоммиченные изменения в рабочей папке и
+  индексе, их нельзя вернуть обычными командами;
+* если ветка уже опубликована (`git push`), локальная история разойдётся с
+  удалённой, и понадобится `git push --force`, который может сломать работу
+  других людей: у них останутся коммиты, которых больше нет в `main`.
+
+`git revert` историю не переписывает, а добавляет компенсирующий коммит.
+Поэтому в опубликованной (общей) ветке безопаснее `revert`: он не требует
+force-push и не заставляет коллег пересоздавать локальные ветки. `reset
+--hard` уместен только для ещё не опубликованных локальных коммитов, когда
+нужно полностью убрать их из истории.
