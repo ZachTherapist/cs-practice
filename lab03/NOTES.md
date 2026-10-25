@@ -369,3 +369,93 @@ To https://github.com/ZachTherapist/cs-practice
 * Ветки по умолчанию передаются при `git push` (или требуют `-u`), а теги
   автоматически **не** отправляются — их публикуют явно: `git push origin
   v1.0` или `git push --tags`.
+
+## 6. Эксперимент в ветке
+
+Рискованную правку — деление с проверкой нуля — сделал не в `main`, а в
+отдельной ветке:
+
+```
+$ git switch -c experiment
+Switched to a new branch 'experiment'
+```
+
+В `calc.py` добавил безопасную версию деления:
+
+```python
+def divide(a, b):
+    """Вернуть частное двух чисел или None при делении на ноль."""
+    if b == 0:
+        return None
+    return a / b
+```
+
+и вывод, который обрабатывает `None`:
+
+```python
+result = divide(a, b)
+if result is None:
+    print("Деление на ноль невозможно")
+else:
+    print(f"{a} / {b} = {result}")
+```
+
+Зафиксировал изменение в ветке:
+
+```
+$ git commit -am "Add safe division"
+[experiment 2d788ab] Add safe division
+ 1 file changed, 12 insertions(+)
+```
+
+Затем вернулся в `main` и влил эксперимент:
+
+```
+$ git switch main
+Switched to branch 'main'
+$ git merge --no-ff experiment -m "Merge branch experiment: add safe division"
+Merge made by the 'ort' strategy.
+ lab03/calc.py | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+```
+
+Флаг `--no-ff` заставляет Git создать отдельный коммит слияния, даже если
+ветку можно было бы «дотянуть» fast-forward. Так в истории остаётся видимая
+граница эксперимента: видно, что правка делалась в ветке `experiment` и была
+влита в `main` отдельным merge-коммитом `1bdd66a`.
+
+После успешного слияния ветка больше не нужна:
+
+```
+$ git branch -d experiment
+Deleted branch experiment (was 2d788ab)
+```
+
+`git branch -d` удаляет только уже влитую ветку; если бы эксперимент не удался
+и не был влит, Git не дал бы удалить её этим флагом (нужен был бы `-D`).
+Главное: пока работа шла в `experiment`, ветка `main` оставалась нетронутой.
+Если бы правка оказалась неудачной, достаточно было бы переключиться на
+`main` и удалить ветку — рабочая версия не пострадала бы.
+
+Финальная история после слияния:
+
+```
+$ git log --oneline --graph -8
+*   1bdd66a Merge branch experiment: add safe division
+|\
+| * 2d788ab Add safe division
+|/
+* 3dbb61c Document version tagging in workshop notes
+* cd3a57f Document revert of erroneous division commit
+* 742ac17 Revert "Add division without zero check"
+* f1dff10 Add division without zero check
+* caa717f Document file restoration with git restore
+* 876b8e9 Document history inspection in workshop notes
+```
+
+Результат отправлен на GitHub:
+
+```
+$ git push
+...
+```
