@@ -11,11 +11,17 @@ def subtract(a, b):
     return a - b
 
 
+def multiply(a, b):
+    """Вернуть произведение двух чисел."""
+    return a * b
+
+
 def main():
     a = float(input("Введите первое число: "))
     b = float(input("Введите второе число: "))
     print(f"{a} + {b} = {add(a, b)}")
     print(f"{a} - {b} = {subtract(a, b)}")
+    print(f"{a} * {b} = {multiply(a, b)}")
 
 
 if __name__ == "__main__":
