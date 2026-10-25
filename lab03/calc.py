@@ -6,10 +6,16 @@ def add(a, b):
     return a + b
 
 
+def subtract(a, b):
+    """Вернуть разность двух чисел."""
+    return a - b
+
+
 def main():
     a = float(input("Введите первое число: "))
     b = float(input("Введите второе число: "))
     print(f"{a} + {b} = {add(a, b)}")
+    print(f"{a} - {b} = {subtract(a, b)}")
 
 
 if __name__ == "__main__":
