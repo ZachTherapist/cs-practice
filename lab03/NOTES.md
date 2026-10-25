@@ -161,3 +161,90 @@ index 1fd38fb..6eb2495 100644
 `main()` пришли из первого коммита, `subtract()` — из второго, `multiply()` —
 из третьего. Так можно быстро узнать автора и причину появления конкретной
 строки.
+
+## 3. Восстановление файла
+
+Сначала испортил `calc.py`: удалил функцию `multiply()` и строку с выводом
+произведения, но **не** закоммитил изменение.
+
+### `git status`
+
+```
+On branch main
+Your branch is ahead of 'origin/main' by 4 commits.
+  (use "git push" to publish your local commits)
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   lab03/calc.py
+
+no changes added to commit (use "git add" and/or "git commit -a")
+```
+
+`git status` показывает, в какой ветке я нахожусь, какие файлы изменены и
+подготовлены ли они к коммиту. Здесь видно, что `lab03/calc.py` изменён, но
+изменение не добавлено в индекс.
+
+### `git restore lab03/calc.py`
+
+```
+$ git restore lab03/calc.py
+$ git status --short
+```
+
+После команды `git status --short` ничего не вывел: рабочая копия снова
+совпадает с последним коммитом. `git restore` берёт содержимое файла из
+индекса (а если в индексе ничего нет — из `HEAD`) и перезаписывает им рабочую
+копию. Мои несохранённые правки в `calc.py` при этом пропали. Это удобно,
+чтобы быстро отменить порчу файла, но опасно: не закоммиченные изменения
+такой командой не восстановить.
+
+### `git restore --source=HEAD~2 lab03/calc.py` и `git diff`
+
+```
+$ git restore --source=HEAD~2 lab03/calc.py
+$ git diff
+diff --git a/lab03/calc.py b/lab03/calc.py
+index b452424..6eb2495 100644
+--- a/lab03/calc.py
++++ b/lab03/calc.py
+@@ -11,17 +11,11 @@ def subtract(a, b):
+     return a - b
+ 
+ 
+-def multiply(a, b):
+-    """Вернуть произведение двух чисел."""
+-    return a * b
+-
+-
+ def main():
+     a = float(input("Введите первое число: "))
+     b = float(input("Введите второе число: "))
+     print(f"{a} + {b} = {add(a, b)}")
+     print(f"{a} - {b} = {subtract(a, b)}")
+-    print(f"{a} * {b} = {multiply(a, b)}")
+ 
+ 
+ if __name__ == "__main__":
+```
+
+`git restore --source=HEAD~2` берёт файл не из текущего состояния, а из
+указанного коммита — здесь из `HEAD~2` (версия с сложением и вычитанием, но
+без умножения) — и записывает его в рабочую папку. Ветка и `HEAD` при этом не
+меняются: `git diff` показывает, что в рабочей копии теперь «нет» умножения
+по сравнению с последним коммитом. Если бы я закоммитил это состояние, получился
+бы новый коммит, отменяющий умножение; но сама история не переписалась.
+
+### `git restore lab03/calc.py`
+
+```
+$ git restore lab03/calc.py
+$ git status --short
+```
+
+Вернул рабочую копию к последнему коммиту (`HEAD`), то есть к версии с
+умножением. Итог: `git restore` без `--source` возвращает файл к последнему
+закоммиченному состоянию, а `--source=<коммит>` — к содержимому из указанного
+коммита. В обоих случаях меняется только рабочая копия, а не история; все
+незакоммиченные правки файла теряются.
