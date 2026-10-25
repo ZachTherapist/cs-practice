@@ -2,11 +2,34 @@
 
 
 def parse_record(line: str) -> dict:
-    """Разобрать строку журнала в запись."""
-    city, temperature, date = line.split(";")
+    """Разобрать строку журнала в запись.
+
+    Негодная строка вызывает ValueError. Запятая в температуре принимается
+    как десятичный разделитель, пробелы по краям полей отбрасываются.
+    """
+    parts = line.split(";")
+    if len(parts) != 3:
+        raise ValueError(
+            "Запись должна содержать ровно три поля: город;температура;дата"
+        )
+
+    city, temperature, date = (field.strip() for field in parts)
+
+    if not city:
+        raise ValueError("Название города не может быть пустым")
+    if not date:
+        raise ValueError("Дата не может быть пустой")
+
+    try:
+        temperature_value = float(temperature.replace(",", "."))
+    except ValueError as exc:
+        raise ValueError(
+            f"Температура должна быть числом, получено: {temperature!r}"
+        ) from exc
+
     return {
         "city": city,
-        "temperature": float(temperature),
+        "temperature": temperature_value,
         "date": date,
     }
 
