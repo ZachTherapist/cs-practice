@@ -2,17 +2,20 @@
 
 import sys
 
-from stats import average_by_city, parse_record, warmest_city
+from stats import average_by_city, read_valid, warmest_city
 
 
 def main() -> None:
     lines = sys.stdin.read().splitlines()
-    records = [parse_record(line) for line in lines]
+    records = read_valid(lines)
+    non_empty_lines = sum(1 for line in lines if line.strip())
+    skipped = non_empty_lines - len(records)
+
     averages = average_by_city(records)
     hottest = warmest_city(records)
 
     print(len(records))
-    print(0)
+    print(skipped)
     print(f"{averages[hottest]:.1f}")
 
 
