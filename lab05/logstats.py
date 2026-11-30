@@ -30,3 +30,17 @@ def parse_event(line: str) -> dict:
         "level": level,
         "message": message,
     }
+
+
+def count_levels(lines: list[str]) -> dict:
+    """Посчитать строки каждого уровня; негодные строки — под ключом BROKEN."""
+    counts = {}
+    for line in lines:
+        if not line.strip():
+            continue
+        try:
+            level = parse_event(line)["level"]
+        except ValueError:
+            level = "BROKEN"
+        counts[level] = counts.get(level, 0) + 1
+    return counts
