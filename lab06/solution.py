@@ -27,3 +27,16 @@ def deepest_path(paths: list[str]) -> str:
     if not paths:
         return ""
     return min(paths, key=lambda path: (-path.count("/"), path))
+
+
+def human_size(n_bytes: int) -> str:
+    """Преобразовать размер в байтах в удобочитаемую строку."""
+    units = ["Б", "КБ", "МБ", "ГБ", "ТБ"]
+    value = float(n_bytes)
+    for index, unit in enumerate(units):
+        if value < 1024 or index == len(units) - 1:
+            if unit == "Б":
+                return f"{int(value)} {unit}"
+            return f"{value:.1f} {unit}"
+        value /= 1024
+    return f"{int(n_bytes)} Б"
