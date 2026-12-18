@@ -1,7 +1,5 @@
 """Функции для разбора путей и размеров файлов."""
 
-from pathlib import PurePosixPath
-
 
 def count_by_extension(paths: list[str]) -> dict[str, int]:
     """Посчитать количество файлов для каждого расширения.
@@ -12,8 +10,12 @@ def count_by_extension(paths: list[str]) -> dict[str, int]:
     """
     counts: dict[str, int] = {}
     for path in paths:
-        suffix = PurePosixPath(path).suffix.lower().lstrip(".")
-        counts[suffix] = counts.get(suffix, 0) + 1
+        name = path.rsplit("/", 1)[-1]
+        if "." in name:
+            ext = name.rsplit(".", 1)[-1].lower()
+        else:
+            ext = ""
+        counts[ext] = counts.get(ext, 0) + 1
     return counts
 
 
