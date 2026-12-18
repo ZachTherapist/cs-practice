@@ -75,3 +75,30 @@ def parse_settings(lines: list[str]) -> dict:
             current_key = None
 
     return result
+
+
+def merge_by_key(
+    rows: list[dict],
+    extra: dict,
+    key: str = "id",
+) -> list[dict]:
+    """Дополнить записи данными из справочника по значению ключа.
+
+    Если для записи нет пары в справочнике, она остаётся без изменений.
+    Поля самой записи имеют приоритет над полями из справочника.
+    """
+    merged: list[dict] = []
+    for row in rows:
+        value = row.get(key)
+        addition = extra.get(value, {})
+        merged.append({**addition, **row})
+    return merged
+
+
+def records_to_json(records: list[dict]) -> str:
+    """Преобразовать список словарей в читаемый JSON.
+
+    Ключи сортируются по алфавиту, отступ — два пробела,
+    кириллица сохраняется без экранирования.
+    """
+    return json.dumps(records, ensure_ascii=False, indent=2, sort_keys=True)
