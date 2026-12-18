@@ -75,3 +75,51 @@ corner = matrix[3:, 3:]
 print("Правый нижний угол 2x2:")
 print(corner)
 print("shape:", corner.shape)
+
+# Задание 5. Изменение массива с помощью срезов
+print("\n=== Задание 5: примеры ===")
+vector = np.array([10, 20, 30, 40, 50])
+vector[1:4] = 0
+print("vector после vector[1:4] = 0:", vector)
+
+small_matrix = np.arange(1, 10).reshape(3, 3)
+small_matrix[0, :] = -1
+small_matrix[1:, 1:] = 9
+print("small_matrix после срезов:")
+print(small_matrix)
+
+print("\n=== Задание 5: changed_hours ===")
+changed_hours = hours.copy()
+# .copy() нужен, чтобы изменения не затронули исходный массив hours:
+# срез присваивает значения в те же данные, поэтому без копии исходный hours тоже бы изменился.
+changed_hours[2:5] = 99
+changed_hours[::2] = -1
+print("changed_hours:", changed_hours)
+print("hours (исходный):", hours)
+
+print("\n=== Задание 5: changed_matrix ===")
+changed_matrix = matrix.copy()
+changed_matrix[1, :] = 0
+changed_matrix[:, -1] = -1
+changed_matrix[1:4, 1:4] = 100
+print("changed_matrix:")
+print(changed_matrix)
+print("matrix (исходная):")
+print(matrix)
+
+# Задание 6. Изменение формы
+print("\n=== Задание 6 ===")
+numbers = np.arange(12)
+table = numbers.reshape(3, 4)
+transposed = table.T
+
+print("numbers.shape:", numbers.shape)
+print("table.shape:", table.shape)
+print("transposed.shape:", transposed.shape)
+print("table:")
+print(table)
+print("transposed:")
+print(transposed)
+
+# reshape(3, 4) работает, потому что 3 * 4 == 12, и это совпадает с числом элементов массива.
+# reshape(5, 3) вызовет ошибку, потому что 5 * 3 == 15, а в массиве всего 12 элементов.
